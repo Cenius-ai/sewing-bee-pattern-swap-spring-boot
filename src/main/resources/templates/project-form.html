@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="'Edit ' + ${project.title} + ' · Sewing Bee'">Edit project · Sewing Bee</title>
+</head>
+<body>
+<main id="main" class="page page--narrow">
+    <p class="mono"><a th:href="@{'/meetings/' + ${project.meeting.id}}">← Back to the meeting</a></p>
+
+    <div class="page-head">
+        <h1 class="page-head__title">Edit your project</h1>
+        <p class="page-head__lede" th:text="'Posted for ' + ${project.meeting.title} + ' · ' + ${project.meeting.dateLabel}">Posted for the meeting</p>
+    </div>
+
+    <form class="form panel" th:action="@{'/projects/' + ${project.id}}" th:object="${form}" method="post"
+          data-guard="true">
+        <div class="panel__body stack">
+            <div class="error-summary" th:if="${#fields.hasAnyErrors()}" role="alert">
+                <strong>This project was not saved yet</strong>
+                <ul>
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Check the highlighted field</li>
+                </ul>
+            </div>
+            <div class="field">
+                <label class="field__label" for="title">Project title</label>
+                <input class="input" id="title" type="text" th:field="*{title}" maxlength="140" required
+                       th:attr="aria-invalid=${#fields.hasErrors('title')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="patternUsed">Pattern used <span class="muted">(optional)</span></label>
+                <input class="input" id="patternUsed" type="text" th:field="*{patternUsed}" maxlength="140">
+                <p class="field__error" th:if="${#fields.hasErrors('patternUsed')}" th:errors="*{patternUsed}">Error</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="status">Status</label>
+                <select class="select" id="status" th:field="*{status}">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">Planning</option>
+                </select>
+                <p class="field__error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Error</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="notes">Notes <span class="muted">(optional)</span></label>
+                <textarea class="textarea" id="notes" th:field="*{notes}" maxlength="600"></textarea>
+                <p class="field__error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Error</p>
+            </div>
+        </div>
+
+        <div class="panel__foot form__actions">
+            <button class="btn btn--primary" type="submit" data-busy-label="Saving…">Save project</button>
+            <a class="btn btn--ghost" th:href="@{'/meetings/' + ${project.meeting.id}}">Cancel</a>
+        </div>
+    </form>
+
+    <form class="form u-mt-6" th:action="@{'/projects/' + ${project.id} + '/delete'}" method="post"
+          data-confirm="Remove this project from the meeting?" data-guard="true">
+        <button class="btn btn--danger btn--sm" type="submit">Delete this project</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="(${status} != null ? ${status} : 'Something went wrong') + ' · Sewing Bee Pattern Swap'">Page not found · Sewing Bee</title>
+</head>
+<body>
+<main id="main" class="page page--narrow">
+    <p class="hero__eyebrow" th:text="(${status} != null ? ${status} : '500') + ' · Sewing Bee'">404 · Sewing Bee</p>
+
+    <h1 class="page-head__title" th:if="${status != null and status == 404}">That page is not in the circle</h1>
+    <h1 class="page-head__title" th:if="${status != null and status == 403}">You are not allowed to do that</h1>
+    <h1 class="page-head__title" th:if="${status == null or (status != 404 and status != 403)}">Something went wrong on our side</h1>
+
+    <p class="page-head__lede" th:if="${status != null and status == 404}">
+        The listing, meeting or member you asked for is not here — it may have been swapped or deleted.
+    </p>
+    <p class="page-head__lede" th:if="${status != null and status == 403}">
+        This action belongs to another member. Sign in with your own account and try again.
+    </p>
+    <p class="page-head__lede" th:if="${status == null or (status != 404 and status != 403)}">
+        The page could not be rendered. The catalogue itself is still open, and the error has been logged.
+    </p>
+
+    <div class="form__actions u-mt-6">
+        <a class="btn btn--primary" th:href="@{/}">Back to the front page</a>
+        <a class="btn btn--ghost" th:href="@{/patterns}">Browse patterns</a>
+        <a class="btn btn--ghost" th:href="@{/fabric}">Browse fabric</a>
+    </div>
+</main>
+</body>
+</html>

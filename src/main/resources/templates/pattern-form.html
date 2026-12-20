@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${mode == 'edit'} ? 'Edit a pattern · Sewing Bee' : 'List a pattern · Sewing Bee'">List a pattern</title>
+</head>
+<body>
+<main id="main" class="page page--narrow">
+    <p class="mono"><a th:href="@{/patterns}">← All patterns</a></p>
+
+    <div class="page-head">
+        <h1 class="page-head__title" th:text="${mode == 'edit'} ? 'Edit your pattern' : 'List a pattern'">List a pattern</h1>
+        <p class="page-head__lede">Size ranges are how members find you: a pattern that brackets their size stays in
+            their filtered catalogue.</p>
+    </div>
+
+    <form class="form panel" th:action="${mode == 'edit'} ? @{/patterns/{id}(id=${pattern.id})} : @{/patterns}"
+          th:object="${form}" method="post" data-guard="true">
+        <div class="panel__body stack">
+            <div class="error-summary" th:if="${#fields.hasAnyErrors()}" role="alert">
+                <strong>Check the highlighted fields before saving again</strong>
+                <ul>
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Check the highlighted field</li>
+                </ul>
+            </div>
+            <div class="field">
+                <label class="field__label" for="title">Pattern title</label>
+                <input class="input" id="title" type="text" th:field="*{title}" maxlength="140" required
+                       placeholder="Grainline Archer shirt"
+                       th:attr="aria-invalid=${#fields.hasErrors('title')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+            </div>
+
+            <div class="form__grid">
+                <div class="field">
+                    <label class="field__label" for="designer">Designer <span class="muted">(optional)</span></label>
+                    <input class="input" id="designer" type="text" th:field="*{designer}" maxlength="90"
+                           placeholder="Grainline Studio">
+                    <p class="field__error" th:if="${#fields.hasErrors('designer')}" th:errors="*{designer}">Error</p>
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="garmentType">Garment type</label>
+                    <select class="select" id="garmentType" th:field="*{garmentType}">
+                        <option th:each="g : ${garmentTypes}" th:value="${g}" th:text="${g.label}">Dress</option>
+                    </select>
+                    <p class="field__error" th:if="${#fields.hasErrors('garmentType')}" th:errors="*{garmentType}">Error</p>
+                </div>
+            </div>
+
+            <div class="form__grid form__grid--3">
+                <div class="field">
+                    <label class="field__label" for="sizeFrom">Smallest size</label>
+                    <input class="input" id="sizeFrom" type="number" min="4" max="30" inputmode="numeric"
+                           th:field="*{sizeFrom}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('sizeFrom')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('sizeFrom')}" th:errors="*{sizeFrom}">Error</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="sizeTo">Largest size</label>
+                    <input class="input" id="sizeTo" type="number" min="4" max="30" inputmode="numeric"
+                           th:field="*{sizeTo}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('sizeTo')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('sizeTo')}" th:errors="*{sizeTo}">Error</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="condition">Condition</label>
+                    <select class="select" id="condition" th:field="*{condition}">
+                        <option th:each="c : ${conditions}" th:value="${c}" th:text="${c.label}">Good</option>
+                    </select>
+                    <p class="field__error" th:if="${#fields.hasErrors('condition')}" th:errors="*{condition}">Error</p>
+                </div>
+            </div>
+            <p class="field__hint">Sizes run from 4 to 30. The largest size must be the same as or bigger than the
+                smallest.</p>
+
+            <div class="field">
+                <label class="field__label" for="description">Description <span class="muted">(optional)</span></label>
+                <textarea class="textarea" id="description" th:field="*{description}" maxlength="800"
+                          placeholder="Uncut, still in the envelope. Traced once in a size 10."></textarea>
+                <p class="field__error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+                <p class="field__hint">Up to 800 characters. Mention what is cut, traced or missing.</p>
+            </div>
+        </div>
+
+        <div class="panel__foot form__actions">
+            <button class="btn btn--primary" type="submit" data-busy-label="Saving…"
+                    th:text="${mode == 'edit'} ? 'Save changes' : 'Add to the catalogue'">Add to the catalogue</button>
+            <a class="btn btn--ghost"
+               th:href="${mode == 'edit'} ? @{/patterns/{id}(id=${pattern.id})} : @{/patterns}">Cancel</a>
+        </div>
+    </form>
+
+    <div th:if="${mode == 'edit'}">
+        <form class="form u-mt-6" th:action="@{'/patterns/' + ${pattern.id} + '/delete'}" method="post"
+              data-confirm="Delete this pattern and withdraw its pending requests?" data-guard="true">
+            <button class="btn btn--danger btn--sm" type="submit">Delete this pattern</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

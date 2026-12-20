@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Sewing Bee Pattern Swap">
+  <rect width="32" height="32" rx="7" fill="#090d10"/>
+  <path d="M16 5.5 26.5 16 16 26.5 5.5 16Z" fill="none" stroke="#3faff3" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="2.6" fill="#3faff3"/>
+</svg>

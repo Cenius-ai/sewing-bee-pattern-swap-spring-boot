@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${pattern.title} + ' · Sewing Bee Pattern Swap'">Pattern · Sewing Bee</title>
+</head>
+<body>
+<main id="main" class="page">
+    <p class="mono u-mt-4"><a th:href="@{/patterns}">← All patterns</a></p>
+
+    <div class="detail">
+        <article class="panel">
+            <div class="panel__body">
+                <span class="swatch swatch--lg" th:classappend="${pattern.swatchClass}" aria-hidden="true"></span>
+                <p class="hero__eyebrow u-mt-4" th:text="${pattern.garmentType.label}">Top</p>
+                <h1 class="detail__title" th:text="${pattern.title}">Grainline Archer shirt</h1>
+                <p class="muted" th:text="${pattern.designer != null} ? ${pattern.designer} : 'Unattributed designer'">Grainline Studio</p>
+
+                <div class="factgrid">
+                    <div class="fact">
+                        <span class="fact__label">Size range</span>
+                        <span class="fact__value num" th:text="${pattern.sizeRange}">6 – 16</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Condition</span>
+                        <span class="fact__value" th:text="${pattern.condition.label}">Good</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Status</span>
+                        <span class="fact__value">
+                            <span th:replace="~{fragments/badge :: badge(${pattern.status.name().toLowerCase()}, ${pattern.status.label})}">Available</span>
+                        </span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Listed</span>
+                        <span class="fact__value" th:text="${pattern.listedLabel}">3 Oct 2026</span>
+                    </div>
+                </div>
+
+                <p th:if="${pattern.description != null}" th:text="${pattern.description}">Description</p>
+                <p class="muted" th:if="${pattern.description == null}">The owner has not added a description.</p>
+
+                <div class="owner u-mt-6">
+                    <span class="avatar" aria-hidden="true" th:text="${#strings.substring(pattern.owner.displayName, 0, 1)}">C</span>
+                    <div>
+                        <span class="owner__name" th:text="${pattern.owner.displayName}">Cenius Demo</span>
+                        <span class="muted" th:if="${pattern.owner.city != null}" th:text="' · ' + ${pattern.owner.city}"> · Bristol</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <aside class="stack" aria-label="Swap this pattern">
+            <section class="panel panel--raised" th:if="${owned}">
+                <div class="panel__head">
+                    <h2 class="panel__title">You listed this pattern</h2>
+                </div>
+                <div class="panel__body stack--tight">
+                    <p class="muted" th:if="${pendingCount > 0}">
+                        <strong th:text="${pendingCount}">2</strong> request(s) are waiting for your answer.
+                    </p>
+                    <p class="muted" th:if="${pendingCount == 0}">No requests on this pattern yet.</p>
+                    <a class="btn btn--ghost btn--sm" th:href="@{'/patterns/' + ${pattern.id} + '/edit'}">Edit listing</a>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/requests}">Open requests</a>
+                    <form th:action="@{'/patterns/' + ${pattern.id} + '/delete'}" method="post"
+                          data-confirm="Delete this pattern and withdraw its pending requests?" data-guard="true">
+                        <button class="btn btn--danger btn--sm" type="submit">Delete pattern</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel panel--raised" th:if="${!owned}">
+                <div class="panel__head">
+                    <h2 class="panel__title">Ask for this pattern</h2>
+                </div>
+                <div class="panel__body">
+                    <div th:if="${me == null}">
+                        <p class="muted">Sign in to ask for this pattern — you will come straight back here.</p>
+                        <a class="btn btn--primary btn--sm" th:href="@{/login}">Sign in</a>
+                    </div>
+
+                    <div th:if="${me != null}">
+                        <p class="row__meta" th:if="${myStatus != null}">
+                            <span>Your last request:</span>
+                            <span th:replace="~{fragments/badge :: badge(${myStatus.tone}, ${myStatus.label})}">Pending</span>
+                        </p>
+
+                        <form class="form" th:if="${canRequest}" th:action="@{/requests}" th:object="${requestForm}"
+                              method="post" data-guard="true">
+                            <input type="hidden" th:field="*{listingId}">
+                            <input type="hidden" th:field="*{listingType}">
+                            <div class="field">
+                                <label class="field__label" for="note">Note to the owner</label>
+                                <textarea class="textarea" id="note" th:field="*{note}" maxlength="400"
+                                          placeholder="Say hello and tell them why this pattern is a good swap."></textarea>
+                                <p class="field__hint">Optional, up to 400 characters.</p>
+                            </div>
+                            <button class="btn btn--primary" type="submit" data-busy-label="Sending…">Request this pattern</button>
+                        </form>
+
+                        <div th:if="${myStatus != null and myStatus.name() == 'PENDING'}">
+                            <p class="muted">Your request is waiting for the owner's answer.</p>
+                            <a class="btn btn--ghost btn--sm" th:href="@{/requests}">See your requests</a>
+                        </div>
+                        <p class="muted" th:if="${myStatus != null and myStatus.name() == 'ACCEPTED'}">
+                            The owner accepted your request — this pattern is yours. Arrange the handover at the next
+                            bee meeting.
+                        </p>
+                        <p class="muted" th:if="${pattern.status.name() == 'SWAPPED' and (myStatus == null or myStatus.name() != 'ACCEPTED')}">
+                            This pattern has already been swapped, so it is no longer open for requests.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

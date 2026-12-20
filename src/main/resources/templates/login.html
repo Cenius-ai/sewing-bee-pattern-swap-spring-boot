@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Sign in · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main" class="auth">
+    <div class="auth__card">
+        <h1 class="auth__title">Sign in to the circle</h1>
+        <p class="auth__lede">Patterns and remnants you list are tied to your member account.</p>
+
+        <div class="flash flash--error" th:if="${signInFailed}" role="alert">
+            <span class="flash__glyph" aria-hidden="true">◆</span>
+            <span>Email or password is incorrect. Try again, or register if you are new.</span>
+        </div>
+
+        <form class="form" th:action="@{/login}" method="post" data-guard="true">
+            <div class="field">
+                <label class="field__label" for="username">Email</label>
+                <input class="input" id="username" name="username" type="email" autocomplete="username"
+                       th:value="${email}" placeholder="you@example.com" required autofocus>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="password">Password</label>
+                <div class="password-field">
+                    <input class="input" id="password" name="password" type="password"
+                           autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" data-toggle-password="password"
+                            aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+            </div>
+
+            <button class="btn btn--primary btn--block" type="submit" data-busy-label="Signing in…">Sign in</button>
+        </form>
+
+        <p class="muted">
+            New here? <a th:href="@{/register}">Create a member account</a>.
+            Browse the <a th:href="@{/patterns}">pattern catalogue</a> or the
+            <a th:href="@{/fabric}">fabric remnants</a> without an account.
+        </p>
+
+        <div class="auth__demo">
+            <p>
+                <strong>Demo:</strong> <code th:text="${demoEmail}">cenius@cenius.ai</code> /
+                <code th:text="${demoPassword}">cenius</code>
+            </p>
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="username" th:value="${demoEmail}">
+                <input type="hidden" name="password" th:value="${demoPassword}">
+                <button class="btn btn--ghost btn--sm" type="submit">Sign in as the demo member</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

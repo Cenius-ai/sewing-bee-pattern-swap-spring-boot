@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${mode == 'edit'} ? 'Edit a fabric bundle · Sewing Bee' : 'List a fabric bundle · Sewing Bee'">List a bundle</title>
+</head>
+<body>
+<main id="main" class="page page--narrow">
+    <p class="mono"><a th:href="@{/fabric}">← All fabric bundles</a></p>
+
+    <div class="page-head">
+        <h1 class="page-head__title" th:text="${mode == 'edit'} ? 'Edit your bundle' : 'List a fabric bundle'">List a fabric bundle</h1>
+        <p class="page-head__lede">Say what the bundle contains: fibre, dominant colour, how many pieces and how many
+            metres in total.</p>
+    </div>
+
+    <form class="form panel" th:action="${mode == 'edit'} ? @{/fabric/{id}(id=${bundle.id})} : @{/fabric}"
+          th:object="${form}" method="post" data-guard="true">
+        <div class="panel__body stack">
+            <div class="error-summary" th:if="${#fields.hasAnyErrors()}" role="alert">
+                <strong>Check the highlighted fields before saving again</strong>
+                <ul>
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Check the highlighted field</li>
+                </ul>
+            </div>
+            <div class="field">
+                <label class="field__label" for="title">Bundle title</label>
+                <input class="input" id="title" type="text" th:field="*{title}" maxlength="140" required
+                       placeholder="Linen shirting offcuts"
+                       th:attr="aria-invalid=${#fields.hasErrors('title')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+            </div>
+
+            <div class="form__grid">
+                <div class="field">
+                    <label class="field__label" for="fibreContent">Fibre content</label>
+                    <select class="select" id="fibreContent" th:field="*{fibreContent}">
+                        <option th:each="f : ${fibres}" th:value="${f}" th:text="${f.label}">Cotton</option>
+                    </select>
+                    <p class="field__error" th:if="${#fields.hasErrors('fibreContent')}" th:errors="*{fibreContent}">Error</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="dominantColour">Dominant colour</label>
+                    <input class="input" id="dominantColour" type="text" th:field="*{dominantColour}" maxlength="40"
+                           required placeholder="Pale oatmeal"
+                           th:attr="aria-invalid=${#fields.hasErrors('dominantColour')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('dominantColour')}" th:errors="*{dominantColour}">Error</p>
+                </div>
+            </div>
+
+            <div class="form__grid">
+                <div class="field">
+                    <label class="field__label" for="pieceCount">Number of pieces</label>
+                    <input class="input" id="pieceCount" type="number" min="1" max="40" step="1" inputmode="numeric"
+                           th:field="*{pieceCount}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('pieceCount')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('pieceCount')}" th:errors="*{pieceCount}">Error</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="totalLengthMetres">Total length in metres</label>
+                    <input class="input" id="totalLengthMetres" type="number" min="0.1" max="500" step="0.1"
+                           inputmode="decimal" th:field="*{totalLengthMetres}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('totalLengthMetres')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('totalLengthMetres')}"
+                       th:errors="*{totalLengthMetres}">Error</p>
+                    <p class="field__hint">Between 0.1 m and 500 m, measured across all pieces.</p>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="description">Description <span class="muted">(optional)</span></label>
+                <textarea class="textarea" id="description" th:field="*{description}" maxlength="800"
+                          placeholder="Left over from three shirts, every piece at least 30 cm wide."></textarea>
+                <p class="field__error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+            </div>
+        </div>
+
+        <div class="panel__foot form__actions">
+            <button class="btn btn--primary" type="submit" data-busy-label="Saving…"
+                    th:text="${mode == 'edit'} ? 'Save changes' : 'Add bundle to the catalogue'">Add bundle to the catalogue</button>
+            <a class="btn btn--ghost"
+               th:href="${mode == 'edit'} ? @{/fabric/{id}(id=${bundle.id})} : @{/fabric}">Cancel</a>
+        </div>
+    </form>
+
+    <div th:if="${mode == 'edit'}">
+        <form class="form u-mt-6" th:action="@{'/fabric/' + ${bundle.id} + '/delete'}" method="post"
+              data-confirm="Delete this bundle and withdraw its pending requests?" data-guard="true">
+            <button class="btn btn--danger btn--sm" type="submit">Delete this bundle</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

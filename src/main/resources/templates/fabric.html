@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Fabric remnants · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main">
+    <div class="subbar">
+        <div class="subbar__inner">
+            <form class="filters" method="get" th:action="@{/fabric}" role="search" aria-label="Filter fabric bundles">
+                <div class="filter">
+                    <label class="filter__label" for="fibre">Fibre</label>
+                    <select class="select select--sm" id="fibre" name="fibre">
+                        <option value="">Any fibre</option>
+                        <option th:each="f : ${fibres}" th:value="${f.name()}" th:text="${f.label}"
+                                th:selected="${fibre != null and fibre == f}">Linen</option>
+                    </select>
+                </div>
+                <div class="filter">
+                    <label class="filter__label" for="colour">Colour</label>
+                    <input class="input input--sm" id="colour" name="colour" type="search" th:value="${colour}"
+                           placeholder="Mustard">
+                </div>
+                <div class="filter__actions">
+                    <button class="btn btn--primary btn--sm" type="submit">Apply filters</button>
+                    <a class="btn btn--ghost btn--sm" th:if="${hasFilters}" th:href="@{/fabric}">Clear filters</a>
+                </div>
+            </form>
+            <p class="result-count"><strong th:text="${resultCount}">8</strong> bundles match</p>
+        </div>
+    </div>
+
+    <div class="page">
+        <div class="page-head">
+            <h1 class="page-head__title">Fabric remnants</h1>
+            <p class="page-head__lede">Bundles of leftovers from other members' projects. Same swap handshake as the
+                patterns: ask, and the owner accepts or declines.</p>
+            <div class="page-head__actions">
+                <a class="btn btn--ghost btn--sm" th:href="@{/patterns}">Dress patterns</a>
+                <a class="btn btn--primary btn--sm" th:if="${me != null}" th:href="@{/fabric/new}">Add a bundle</a>
+                <a class="btn btn--primary btn--sm" th:if="${me == null}" th:href="@{/login}">Sign in to list</a>
+            </div>
+        </div>
+
+        <div class="flash flash--error" th:each="notice : ${notices}" role="alert">
+            <span class="flash__glyph" aria-hidden="true">◆</span>
+            <span th:text="${notice}">Filter notice</span>
+        </div>
+
+        <div class="tablewrap" th:if="${!#lists.isEmpty(results)}">
+            <table class="data">
+                <caption class="sr-only">Fabric bundles available to swap</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Bundle</th>
+                    <th scope="col">Fibre</th>
+                    <th scope="col">Pieces</th>
+                    <th scope="col">Total length</th>
+                    <th scope="col">Swapped by</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${results}">
+                    <th scope="row" data-label="Bundle">
+                        <a class="item" th:href="@{'/fabric/' + ${b.id}}">
+                            <span class="swatch" th:classappend="${b.swatchClass}" aria-hidden="true"></span>
+                            <span class="item__text">
+                                <span class="item__title" th:text="${b.title}">Linen shirting offcuts</span>
+                                <span class="item__sub" th:text="${b.dominantColour}">Pale oatmeal</span>
+                            </span>
+                        </a>
+                    </th>
+                    <td data-label="Fibre" th:text="${b.fibreContent.label}">Linen</td>
+                    <td data-label="Pieces" class="num" th:text="${b.pieceCount}">6</td>
+                    <td data-label="Total length" class="num" th:text="${b.lengthLabel}">2.4 m</td>
+                    <td data-label="Swapped by">
+                        <span th:text="${b.owner.displayName}">Rosie Hallett</span>
+                        <span class="muted" th:if="${b.owner.city != null}" th:text="' · ' + ${b.owner.city}"> · Leeds</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(results)}">
+            <div th:if="${hasFilters}">
+                <div th:replace="~{fragments/badge :: empty('No remnants match those filters', 'No bundle with that fibre and colour is available. Clearing the filters shows every bundle again.', '/fabric', 'Clear the filters')}"></div>
+            </div>
+            <div th:if="${!hasFilters}">
+                <div th:replace="~{fragments/badge :: empty('No fabric bundles yet', 'Leftovers from your last project are exactly what someone else needs.', '/fabric/new', 'List a bundle')}"></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

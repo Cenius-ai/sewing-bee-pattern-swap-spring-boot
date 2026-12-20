@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Join the bee · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main" class="auth">
+    <div class="auth__card">
+        <h1 class="auth__title">Join the swap circle</h1>
+        <p class="auth__lede">
+            An account lets you list patterns and fabric bundles, ask for a swap, and post what you are making for
+            the next bee meeting.
+        </p>
+
+        <form class="form" th:action="@{/register}" th:object="${form}" method="post" data-guard="true">
+            <div class="error-summary" th:if="${#fields.hasAnyErrors()}" role="alert">
+                <strong>We could not create the account yet</strong>
+                <ul>
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Check the highlighted field</li>
+                </ul>
+            </div>
+            <div class="field">
+                <label class="field__label" for="displayName">Display name</label>
+                <input class="input" id="displayName" type="text" th:field="*{displayName}"
+                       autocomplete="name" placeholder="Rosie Hallett" required
+                       th:attr="aria-invalid=${#fields.hasErrors('displayName')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}">Error</p>
+                <p class="field__hint">This is the name other members see on your listings and requests.</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="email">Email</label>
+                <input class="input" id="email" type="email" th:field="*{email}"
+                       autocomplete="email" placeholder="you@example.com" required
+                       th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+                <p class="field__hint">Used to sign in. No notifications are sent — everything happens in the app.</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="city">City <span class="muted">(optional)</span></label>
+                <input class="input" id="city" type="text" th:field="*{city}"
+                       autocomplete="address-level2" placeholder="Leeds"
+                       th:attr="aria-invalid=${#fields.hasErrors('city')} ? 'true' : 'false'">
+                <p class="field__error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Error</p>
+                <p class="field__hint">Shown with your name so members know where a swap would travel from.</p>
+            </div>
+
+            <div class="form__grid">
+                <div class="field">
+                    <label class="field__label" for="password">Password</label>
+                    <div class="password-field">
+                        <input class="input" id="password" type="password" th:field="*{password}"
+                               autocomplete="new-password" minlength="8" required
+                               th:attr="aria-invalid=${#fields.hasErrors('password')} ? 'true' : 'false'">
+                        <button class="password-toggle" type="button" data-toggle-password="password"
+                                aria-pressed="false" aria-label="Show password">Show</button>
+                    </div>
+                    <p class="field__error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+                    <p class="field__hint">At least 8 characters.</p>
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="confirmPassword">Repeat password</label>
+                    <input class="input" id="confirmPassword" type="password" th:field="*{confirmPassword}"
+                           autocomplete="new-password" required
+                           th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')} ? 'true' : 'false'">
+                    <p class="field__error" th:if="${#fields.hasErrors('confirmPassword')}"
+                       th:errors="*{confirmPassword}">Error</p>
+                </div>
+            </div>
+
+            <button class="btn btn--primary" type="submit" data-busy-label="Creating account…">Create my account</button>
+        </form>
+
+        <p class="muted">
+            Already a member? <a th:href="@{/login}">Sign in</a>.
+        </p>
+    </div>
+</main>
+</body>
+</html>

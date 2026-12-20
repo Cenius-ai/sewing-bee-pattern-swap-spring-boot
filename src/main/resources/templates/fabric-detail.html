@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${bundle.title} + ' · Sewing Bee Pattern Swap'">Fabric bundle · Sewing Bee</title>
+</head>
+<body>
+<main id="main" class="page">
+    <p class="mono"><a th:href="@{/fabric}">← All fabric bundles</a></p>
+
+    <div class="detail">
+        <article class="panel">
+            <div class="panel__body">
+                <span class="swatch swatch--lg" th:classappend="${bundle.swatchClass}" aria-hidden="true"></span>
+                <p class="hero__eyebrow u-mt-4" th:text="${bundle.fibreContent.label} + ' bundle'">Linen bundle</p>
+                <h1 class="detail__title" th:text="${bundle.title}">Linen shirting offcuts</h1>
+                <p class="muted" th:text="${bundle.dominantColour}">Pale oatmeal</p>
+
+                <div class="factgrid">
+                    <div class="fact">
+                        <span class="fact__label">Pieces</span>
+                        <span class="fact__value num" th:text="${bundle.pieceCount}">6</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Total length</span>
+                        <span class="fact__value num" th:text="${bundle.lengthLabel}">2.4 m</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Fibre</span>
+                        <span class="fact__value" th:text="${bundle.fibreContent.label}">Linen</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">Status</span>
+                        <span class="fact__value">
+                            <span th:replace="~{fragments/badge :: badge(${bundle.status.name().toLowerCase()}, ${bundle.status.label})}">Available</span>
+                        </span>
+                    </div>
+                </div>
+
+                <p th:if="${bundle.description != null}" th:text="${bundle.description}">Description</p>
+                <p class="muted" th:if="${bundle.description == null}">The owner has not added a description.</p>
+                <p class="muted" th:text="'Listed ' + ${bundle.listedLabel}">Listed on 3 Oct</p>
+
+                <div class="owner u-mt-6">
+                    <span class="avatar" aria-hidden="true" th:text="${#strings.substring(bundle.owner.displayName, 0, 1)}">R</span>
+                    <div>
+                        <span class="owner__name" th:text="${bundle.owner.displayName}">Rosie Hallett</span>
+                        <span class="muted" th:if="${bundle.owner.city != null}" th:text="' · ' + ${bundle.owner.city}"> · Leeds</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <aside class="stack" aria-label="Swap this bundle">
+            <section class="panel panel--raised" th:if="${owned}">
+                <div class="panel__head">
+                    <h2 class="panel__title">You listed this bundle</h2>
+                </div>
+                <div class="panel__body stack--tight">
+                    <p class="muted" th:if="${pendingCount > 0}">
+                        <strong th:text="${pendingCount}">1</strong> request(s) are waiting for your answer.
+                    </p>
+                    <p class="muted" th:if="${pendingCount == 0}">No requests on this bundle yet.</p>
+                    <a class="btn btn--ghost btn--sm" th:href="@{'/fabric/' + ${bundle.id} + '/edit'}">Edit bundle</a>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/requests}">Open requests</a>
+                    <form th:action="@{'/fabric/' + ${bundle.id} + '/delete'}" method="post"
+                          data-confirm="Delete this bundle and withdraw its pending requests?" data-guard="true">
+                        <button class="btn btn--danger btn--sm" type="submit">Delete bundle</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel panel--raised" th:if="${!owned}">
+                <div class="panel__head">
+                    <h2 class="panel__title">Ask for this bundle</h2>
+                </div>
+                <div class="panel__body">
+                    <div th:if="${me == null}">
+                        <p class="muted">Sign in to ask for these remnants — you will come straight back here.</p>
+                        <a class="btn btn--primary btn--sm" th:href="@{/login}">Sign in</a>
+                    </div>
+
+                    <div th:if="${me != null}">
+                        <p class="row__meta" th:if="${myStatus != null}">
+                            <span>Your last request:</span>
+                            <span th:replace="~{fragments/badge :: badge(${myStatus.tone}, ${myStatus.label})}">Pending</span>
+                        </p>
+
+                        <form class="form" th:if="${canRequest}" th:action="@{/requests}" th:object="${requestForm}"
+                              method="post" data-guard="true">
+                            <input type="hidden" th:field="*{listingId}">
+                            <input type="hidden" th:field="*{listingType}">
+                            <div class="field">
+                                <label class="field__label" for="note">Note to the owner</label>
+                                <textarea class="textarea" id="note" th:field="*{note}" maxlength="400"
+                                          placeholder="Tell them what you would make with it."></textarea>
+                                <p class="field__hint">Optional, up to 400 characters.</p>
+                            </div>
+                            <button class="btn btn--primary" type="submit" data-busy-label="Sending…">Request these remnants</button>
+                        </form>
+
+                        <div th:if="${myStatus != null and myStatus.name() == 'PENDING'}">
+                            <p class="muted">Your request is waiting for the owner's answer.</p>
+                            <a class="btn btn--ghost btn--sm" th:href="@{/requests}">See your requests</a>
+                        </div>
+                        <p class="muted" th:if="${myStatus != null and myStatus.name() == 'ACCEPTED'}">
+                            The owner accepted your request — this bundle is yours.
+                        </p>
+                        <p class="muted" th:if="${bundle.status.name() == 'SWAPPED' and (myStatus == null or myStatus.name() != 'ACCEPTED')}">
+                            This bundle has already been swapped, so it is no longer open for requests.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

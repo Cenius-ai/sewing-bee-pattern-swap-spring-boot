@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Monthly bee meetings · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main" class="page">
+    <div class="page-head">
+        <h1 class="page-head__title">Monthly bee meetings</h1>
+        <p class="page-head__lede">One meeting a month, each with a theme and a host. Post what you are making
+            beforehand so the group knows what to expect on the table.</p>
+    </div>
+
+    <div class="meetings" th:if="${!#lists.isEmpty(cards)}">
+        <a class="meeting" th:each="card : ${cards}" th:href="@{'/meetings/' + ${card.meeting.id}}">
+            <span class="meeting__month" th:text="${card.meeting.monthLabel}">November 2026</span>
+            <span>
+                <span class="meeting__title" th:text="${card.meeting.title}">Bee meeting — French seams and rolled hems</span>
+                <span class="meeting__meta">
+                    <span th:text="${card.meeting.theme}">Finishing: French seams</span>
+                    <span aria-hidden="true">◆</span>
+                    <span th:text="'hosted by ' + ${card.meeting.hostName}">hosted by Nadia</span>
+                    <span aria-hidden="true">◆</span>
+                    <span th:text="${card.meeting.location}">Manchester Sewing Room</span>
+                </span>
+            </span>
+            <span class="meeting__count" th:text="${card.projectCount} + ' projects'">4 projects</span>
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cards)}">
+        <div th:replace="~{fragments/badge :: empty('The next meeting has not been posted yet', 'Meetings are posted by the bee organiser — the catalogue stays open in the meantime.', '/patterns', 'Browse patterns')}"></div>
+    </div>
+</main>
+</body>
+</html>

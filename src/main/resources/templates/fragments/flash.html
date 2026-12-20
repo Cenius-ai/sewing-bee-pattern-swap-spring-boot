@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="flash-wrap" th:fragment="flash" th:if="${flash != null and !#strings.isEmpty(flash)}">
+    <div class="flash"
+         th:classappend="${flashTone == 'error'} ? 'flash--error' : 'flash--success'"
+         th:attr="role=${flashTone == 'error'} ? 'alert' : 'status'">
+        <span class="flash__glyph" aria-hidden="true">◆</span>
+        <span th:text="${flash}">Saved.</span>
+    </div>
+</div>
+</body>
+</html>

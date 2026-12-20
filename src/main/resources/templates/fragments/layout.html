@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">Sewing Bee Pattern Swap</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<a class="skip" th:href="'#main'">Skip to content</a>
+<header th:replace="~{fragments/nav :: topbar}"></header>
+<div th:replace="~{fragments/flash :: flash}"></div>
+<main id="main" th:replace="${content}">
+    <p>Page content</p>
+</main>
+<footer class="footer">
+    <div class="footer__inner">
+        <p>Sewing Bee Pattern Swap — patterns, remnants and monthly meeting projects, swapped between members.</p>
+        <p>
+            <span class="mono">Demo login: cenius@cenius.ai / cenius</span>
+            &nbsp;·&nbsp;
+            <a th:href="@{/meetings}">Meetings</a>
+            <span aria-hidden="true">◆</span>
+            <span th:text="${currentYear != null} ? ${currentYear} : 2026">2026</span>
+        </p>
+    </div>
+</footer>
+</body>
+</html>

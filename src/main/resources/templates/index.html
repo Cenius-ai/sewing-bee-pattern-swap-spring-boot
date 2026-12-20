@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Sewing Bee Pattern Swap — swap dress patterns and fabric remnants in your size</title>
+</head>
+<body>
+<main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__layer hero__layer--back" data-drift="0.9" aria-hidden="true"></div>
+        <div class="hero__layer hero__layer--front" data-drift="1.1" aria-hidden="true"></div>
+        <div class="hero__inner">
+            <div>
+                <p class="hero__eyebrow">◆ A monthly sewing bee swap circle</p>
+                <h1 class="hero__title" id="hero-title">Dress patterns and fabric remnants, swapped in the size you actually sew</h1>
+                <p class="hero__lede">
+                    List the patterns you have outgrown, browse by size range instead of guessing from an envelope,
+                    and pass your fabric leftovers to a member who will use them. Every swap is agreed between two
+                    people — no payments, no postage quotes, no orphaned envelopes.
+                </p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary" th:href="@{/patterns}">Browse patterns</a>
+                    <a class="btn btn--ghost" th:if="${me == null}" th:href="@{/register}">Join the bee</a>
+                    <a class="btn btn--ghost" th:if="${me == null}" th:href="@{/login}">Sign in</a>
+                    <a class="btn btn--ghost" th:if="${me != null}" th:href="@{/dashboard}">Your dashboard</a>
+                    <a class="btn btn--ghost" th:if="${me != null}" th:href="@{/patterns/new}">List a pattern</a>
+                </div>
+            </div>
+            <aside class="hero__panel" aria-labelledby="circle-title">
+                <h2 id="circle-title">In the circle right now</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat__value" th:text="${patternCount}">13</span>
+                        <span class="stat__label">patterns available</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat__value" th:text="${bundleCount}">8</span>
+                        <span class="stat__label">fabric bundles</span>
+                    </div>
+                </div>
+                <div th:if="${nextMeeting != null}">
+                    <p class="muted">
+                        Next bee meeting
+                        <strong th:text="${nextMeeting.meeting.dateLabel}">12 November 2026</strong> —
+                        <span th:text="${nextMeeting.meeting.theme}">French seams and rolled hems</span>
+                    </p>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/meetings}">See the meeting calendar</a>
+                </div>
+                <p class="muted" th:if="${nextMeeting == null}">
+                    The next meeting has not been posted yet — the pattern catalogue is still open.
+                </p>
+            </aside>
+        </div>
+    </section>
+
+    <div class="page section--lifted">
+        <section aria-labelledby="how-title">
+            <div class="section__head">
+                <h2 class="section__title" id="how-title">How a swap works</h2>
+                <p class="section__hint">Three steps, agreed by two members.</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <span class="step__num">Step 1</span>
+                    <h3>List what you have outgrown</h3>
+                    <p>
+                        Add a pattern with its size range and condition, or a bundle of fabric remnants with the
+                        fibre content and total metres. Every listing gets a colour swatch of its own.
+                    </p>
+                </article>
+                <article class="step">
+                    <span class="step__num">Step 2</span>
+                    <h3>Find your size and ask</h3>
+                    <p>
+                        Filter the catalogue by the size you sew. Send a short note with your request — the owner
+                        sees it with your name and city.
+                    </p>
+                </article>
+                <article class="step">
+                    <span class="step__num">Step 3</span>
+                    <h3>The owner answers</h3>
+                    <p>
+                        Accept one request and the listing is marked swapped; every other request on it is declined
+                        automatically, so nobody waits on a dead envelope.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="new-patterns-title">
+            <div class="section__head">
+                <h2 class="section__title" id="new-patterns-title">Newest dress patterns</h2>
+                <p class="section__hint">Most recent first.</p>
+                <a class="section__link" th:href="@{/patterns}">All patterns →</a>
+            </div>
+            <div class="tablewrap" th:if="${!#lists.isEmpty(newestPatterns)}">
+                <table class="data">
+                    <caption class="sr-only">The six most recently listed dress patterns</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Pattern</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Sizes</th>
+                        <th scope="col">Condition</th>
+                        <th scope="col">Swapped by</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${newestPatterns}">
+                        <th scope="row" data-label="Pattern">
+                            <a class="item" th:href="@{'/patterns/' + ${p.id}}">
+                                <span class="swatch" th:classappend="${p.swatchClass}" aria-hidden="true"></span>
+                                <span class="item__text">
+                                    <span class="item__title" th:text="${p.title}">Grainline Archer shirt</span>
+                                    <span class="item__sub" th:text="${p.designer != null} ? ${p.designer} : 'Unattributed'">Grainline Studio</span>
+                                </span>
+                            </a>
+                        </th>
+                        <td data-label="Type" th:text="${p.garmentType.label}">Top</td>
+                        <td data-label="Sizes" class="num" th:text="${p.sizeRange}">6 – 16</td>
+                        <td data-label="Condition" th:text="${p.condition.label}">Good</td>
+                        <td data-label="Swapped by" th:text="${p.owner.displayName}">Cenius Demo</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${#lists.isEmpty(newestPatterns)}">
+                <div th:replace="~{fragments/badge :: empty('No patterns listed yet', 'The catalogue is waiting for its first envelope.', '/patterns/new', 'List the first pattern')}"></div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="new-fabric-title">
+            <div class="section__head">
+                <h2 class="section__title" id="new-fabric-title">Newest fabric remnants</h2>
+                <p class="section__hint">Pieces, metres and fibre content.</p>
+                <a class="section__link" th:href="@{/fabric}">All fabric →</a>
+            </div>
+            <div class="tablewrap" th:if="${!#lists.isEmpty(newestBundles)}">
+                <table class="data">
+                    <caption class="sr-only">The four most recently listed fabric bundles</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Bundle</th>
+                        <th scope="col">Fibre</th>
+                        <th scope="col">Pieces</th>
+                        <th scope="col">Length</th>
+                        <th scope="col">Swapped by</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${newestBundles}">
+                        <th scope="row" data-label="Bundle">
+                            <a class="item" th:href="@{'/fabric/' + ${b.id}}">
+                                <span class="swatch" th:classappend="${b.swatchClass}" aria-hidden="true"></span>
+                                <span class="item__text">
+                                    <span class="item__title" th:text="${b.title}">Linen shirting offcuts</span>
+                                    <span class="item__sub" th:text="${b.dominantColour}">Pale oatmeal</span>
+                                </span>
+                            </a>
+                        </th>
+                        <td data-label="Fibre" th:text="${b.fibreContent.label}">Linen</td>
+                        <td data-label="Pieces" class="num" th:text="${b.pieceCount}">6</td>
+                        <td data-label="Length" class="num" th:text="${b.lengthLabel}">2.4 m</td>
+                        <td data-label="Swapped by" th:text="${b.owner.displayName}">Rosie Hallett</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${#lists.isEmpty(newestBundles)}">
+                <div th:replace="~{fragments/badge :: empty('No fabric bundles yet', 'Leftovers find a home quickly here — be the first to list one.', '/fabric/new', 'List a bundle')}"></div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

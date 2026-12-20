@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Pattern catalogue · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main">
+    <div class="subbar">
+        <div class="subbar__inner">
+            <form class="filters" method="get" th:action="@{/patterns}" role="search" aria-label="Filter patterns">
+                <div class="filter">
+                    <label class="filter__label" for="size">Size you sew</label>
+                    <input class="input input--sm" id="size" name="size" type="number" min="4" max="30"
+                           inputmode="numeric" th:value="${size}" placeholder="12">
+                </div>
+                <div class="filter">
+                    <label class="filter__label" for="type">Garment</label>
+                    <select class="select select--sm" id="type" name="type">
+                        <option value="">Any garment</option>
+                        <option th:each="g : ${garmentTypes}" th:value="${g.name()}" th:text="${g.label}"
+                                th:selected="${type != null and type == g}">Dress</option>
+                    </select>
+                </div>
+                <div class="filter">
+                    <label class="filter__label" for="q">Keyword</label>
+                    <input class="input input--sm" id="q" name="q" type="search" th:value="${q}"
+                           placeholder="Designer or title">
+                </div>
+                <div class="filter__actions">
+                    <button class="btn btn--primary btn--sm" type="submit">Apply filters</button>
+                    <a class="btn btn--ghost btn--sm" th:if="${hasFilters}" th:href="@{/patterns}">Clear filters</a>
+                </div>
+            </form>
+            <p class="result-count"><strong th:text="${resultCount}">13</strong> patterns match</p>
+        </div>
+    </div>
+
+    <div class="page">
+        <div class="page-head">
+            <h1 class="page-head__title">Dress patterns</h1>
+            <p class="page-head__lede">Newest first. Filter by the size you sew — ranges that bracket your size
+                stay in the list.</p>
+            <div class="page-head__actions">
+                <a class="btn btn--ghost btn--sm" th:href="@{/fabric}">Fabric remnants</a>
+                <a class="btn btn--primary btn--sm" th:if="${me != null}" th:href="@{/patterns/new}">Add a pattern</a>
+                <a class="btn btn--primary btn--sm" th:if="${me == null}" th:href="@{/login}">Sign in to list</a>
+            </div>
+        </div>
+
+        <div class="flash flash--error" th:each="notice : ${notices}" role="alert">
+            <span class="flash__glyph" aria-hidden="true">◆</span>
+            <span th:text="${notice}">Filter notice</span>
+        </div>
+
+        <div class="tablewrap" th:if="${!#lists.isEmpty(results)}">
+            <table class="data">
+                <caption class="sr-only">Dress patterns available to swap</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Pattern</th>
+                    <th scope="col">Garment</th>
+                    <th scope="col">Sizes</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Swapped by</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${results}">
+                    <th scope="row" data-label="Pattern">
+                        <a class="item" th:href="@{'/patterns/' + ${p.id}}">
+                            <span class="swatch" th:classappend="${p.swatchClass}" aria-hidden="true"></span>
+                            <span class="item__text">
+                                <span class="item__title" th:text="${p.title}">Grainline Archer shirt</span>
+                                <span class="item__sub" th:text="${p.designer != null} ? ${p.designer} : 'Unattributed'">Grainline Studio</span>
+                            </span>
+                        </a>
+                    </th>
+                    <td data-label="Garment" th:text="${p.garmentType.label}">Top</td>
+                    <td data-label="Sizes" class="num" th:text="${p.sizeRange}">6 – 16</td>
+                    <td data-label="Condition" th:text="${p.condition.label}">Good</td>
+                    <td data-label="Swapped by">
+                        <span th:text="${p.owner.displayName}">Cenius Demo</span>
+                        <span class="muted" th:if="${p.owner.city != null}" th:text="' · ' + ${p.owner.city}"> · Bristol</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(results)}">
+            <div th:if="${hasFilters}">
+                <div th:replace="~{fragments/badge :: empty('No patterns match those filters', 'Nothing in the catalogue brackets that size with that garment type and keyword. Clearing the filters shows everything again.', '/patterns', 'Clear the filters')}"></div>
+            </div>
+            <div th:if="${!hasFilters}">
+                <div th:replace="~{fragments/badge :: empty('No patterns listed yet', 'The catalogue is waiting for its first envelope — list one and the circle starts here.', '/patterns/new', 'List a pattern')}"></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

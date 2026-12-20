@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Dashboard · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main" class="page">
+    <div class="page-head">
+        <h1 class="page-head__title">Hello <span th:text="${member.displayName}">Cenius</span></h1>
+        <p class="page-head__lede">What needs you now: requests waiting on your answer, swaps you have asked for,
+            your listings, and the next bee meeting.</p>
+        <div class="page-head__actions">
+            <a class="btn btn--primary btn--sm" th:href="@{/patterns/new}">Add a pattern</a>
+            <a class="btn btn--ghost btn--sm" th:href="@{/fabric/new}">Add a fabric bundle</a>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <section class="panel" aria-labelledby="incoming-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="incoming-title">Needs your answer</h2>
+                <span class="panel__count" th:text="${#lists.size(data.incoming)} + ' waiting'">0 waiting</span>
+                <a class="panel__link" th:href="@{/requests}">All requests →</a>
+            </div>
+            <div class="panel__body" th:if="${!#lists.isEmpty(data.incoming)}">
+                <ul class="rows">
+                    <li class="row" th:each="row : ${data.incoming}">
+                        <div class="row__main">
+                            <a class="row__title" th:href="@{${row.listingHref}}" th:text="${row.listingTitle}">Grainline Archer shirt</a>
+                            <div class="row__meta">
+                                <span th:text="${row.listingType.label}">Pattern</span>
+                                <span aria-hidden="true">◆</span>
+                                <span th:text="${row.otherName}">Rosie Hallett</span>
+                                <span th:if="${row.otherCity != null}" th:text="'· ' + ${row.otherCity}">· Leeds</span>
+                            </div>
+                            <p class="row__note" th:if="${row.note != null}" th:text="${row.note}">A note</p>
+                        </div>
+                        <div class="row__side">
+                            <form th:action="@{'/requests/' + ${row.id} + '/accept'}" method="post" data-guard="true">
+                                <input type="hidden" name="from" value="dashboard">
+                                <button class="btn btn--primary btn--sm" type="submit">Accept</button>
+                            </form>
+                            <form th:action="@{'/requests/' + ${row.id} + '/decline'}" method="post" data-guard="true">
+                                <input type="hidden" name="from" value="dashboard">
+                                <button class="btn btn--ghost btn--sm" type="submit">Decline</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel__body" th:if="${#lists.isEmpty(data.incoming)}">
+                <div th:replace="~{fragments/badge :: empty('No one has asked yet', 'When a member requests one of your listings it lands here with their note.', '/patterns', 'Browse the catalogue')}"></div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="outgoing-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="outgoing-title">Swaps you have asked for</h2>
+                <span class="panel__count" th:text="${#lists.size(data.outgoing)} + ' in total'">0</span>
+            </div>
+            <div class="panel__body" th:if="${!#lists.isEmpty(data.outgoing)}">
+                <ul class="rows">
+                    <li class="row" th:each="row : ${data.outgoing}">
+                        <div class="row__main">
+                            <a class="row__title" th:href="@{${row.listingHref}}" th:text="${row.listingTitle}">Style Arc Teddy top</a>
+                            <div class="row__meta">
+                                <span th:text="${row.listingType.label}">Pattern</span>
+                                <span aria-hidden="true">◆</span>
+                                <span th:text="'with ' + ${row.otherName}">with Nadia</span>
+                            </div>
+                        </div>
+                        <div class="row__side">
+                            <span th:replace="~{fragments/badge :: badge(${row.status.tone}, ${row.status.label})}">Pending</span>
+                            <form th:if="${row.pending}" th:action="@{'/requests/' + ${row.id} + '/withdraw'}"
+                                  method="post" data-guard="true">
+                                <input type="hidden" name="from" value="dashboard">
+                                <button class="btn btn--ghost btn--sm" type="submit">Withdraw</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel__body" th:if="${#lists.isEmpty(data.outgoing)}">
+                <div th:replace="~{fragments/badge :: empty('Nothing requested yet', 'Find a pattern in your size and send its owner a note.', '/patterns', 'Browse patterns')}"></div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="listings-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="listings-title">Your listings</h2>
+                <span class="panel__count" th:text="${#lists.size(data.listings)} + ' shown'">0</span>
+            </div>
+            <div class="panel__body" th:if="${!#lists.isEmpty(data.listings)}">
+                <ul class="rows">
+                    <li class="row" th:each="row : ${data.listings}">
+                        <div class="row__main">
+                            <a class="row__title" th:href="@{${row.href}}" th:text="${row.title}">Grainline Archer shirt</a>
+                            <div class="row__meta">
+                                <span th:text="${row.kind}">Pattern</span>
+                                <span aria-hidden="true">◆</span>
+                                <span th:text="${row.meta}">Top · sizes 6 – 16</span>
+                            </div>
+                        </div>
+                        <div class="row__side">
+                            <span th:replace="~{fragments/badge :: badge(${row.status.name().toLowerCase()}, ${row.status.label})}">Available</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel__body" th:if="${#lists.isEmpty(data.listings)}">
+                <div th:replace="~{fragments/badge :: empty('You have no listings yet', 'Start with one pattern you have outgrown — it takes a minute.', '/patterns/new', 'Add a pattern')}"></div>
+            </div>
+        </section>
+
+        <section class="panel panel--raised" aria-labelledby="meeting-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="meeting-title">Next bee meeting</h2>
+                <a class="panel__link" th:if="${data.nextMeeting != null}"
+                   th:href="@{'/meetings/' + ${data.nextMeeting.meeting.id}}">Open meeting →</a>
+            </div>
+            <div class="panel__body" th:if="${data.nextMeeting != null}">
+                <p class="muted" th:text="${data.nextMeeting.meeting.monthLabel} + ' · ' + ${data.nextMeeting.meeting.dateLabel}">November 2026</p>
+                <h3 class="row__title" th:text="${data.nextMeeting.meeting.title}">Bee meeting</h3>
+                <p class="muted" th:text="${data.nextMeeting.meeting.theme}">Theme</p>
+                <p class="muted" th:text="${data.nextMeeting.meeting.location}">Location</p>
+
+                <div class="section__head u-mt-4">
+                    <h4 class="section__title">What you are making</h4>
+                </div>
+                <ul class="marked" th:if="${!#lists.isEmpty(data.nextMeetingProjects)}">
+                    <li th:each="project : ${data.nextMeetingProjects}">
+                        <strong th:text="${project.title}">Liberty lawn camisole</strong>
+                        <span th:replace="~{fragments/badge :: badge(${project.status.tone}, ${project.status.label})}">In progress</span>
+                        <span class="muted" th:if="${project.patternUsed != null}" th:text="' · ' + ${project.patternUsed}"> · pattern</span>
+                    </li>
+                </ul>
+                <div th:if="${#lists.isEmpty(data.nextMeetingProjects)}">
+                    <p class="muted">You have not posted a project for this meeting yet.</p>
+                    <a class="btn btn--ghost btn--sm"
+                       th:href="@{'/meetings/' + ${data.nextMeeting.meeting.id}}">Post what you are making</a>
+                </div>
+            </div>
+            <div class="panel__body" th:if="${data.nextMeeting == null}">
+                <div th:replace="~{fragments/badge :: empty('No meeting posted yet', 'The organiser has not posted the next meeting date.', '/meetings', 'See all meetings')}"></div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

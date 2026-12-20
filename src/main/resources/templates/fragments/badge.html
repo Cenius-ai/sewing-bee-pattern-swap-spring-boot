@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="badge(tone, label)" class="badge" th:classappend="'badge--' + ${tone}" th:text="${label}">Available</span>
+
+<div th:fragment="empty(title, text, href, linkLabel)" class="empty">
+    <span class="empty__glyph" aria-hidden="true">◆</span>
+    <p class="empty__title" th:text="${title}">Nothing here yet</p>
+    <p class="empty__text" th:text="${text}">Here is what to do next.</p>
+    <a class="btn btn--ghost btn--sm" th:if="${href != null}" th:href="@{${href}}" th:text="${linkLabel}">Go</a>
+</div>
+</body>
+</html>

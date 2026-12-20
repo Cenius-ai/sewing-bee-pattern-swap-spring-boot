@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="topbar">
+    <a class="brand" th:href="@{/}">
+        <span class="brand__glyph" aria-hidden="true">◆</span>
+        <span>Sewing Bee</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+        <a class="nav__link" th:href="@{/patterns}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/patterns')} ? 'page' : null">Patterns</a>
+        <a class="nav__link" th:href="@{/fabric}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/fabric')} ? 'page' : null">Fabric</a>
+        <a class="nav__link" th:href="@{/meetings}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/meetings')} ? 'page' : null">Meetings</a>
+        <a class="nav__link" th:if="${me != null}" th:href="@{/requests}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/requests')} ? 'page' : null">Requests</a>
+        <a class="nav__link" th:if="${me != null}" th:href="@{/dashboard}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/dashboard')} ? 'page' : null">Dashboard</a>
+    </nav>
+
+    <div class="topbar__actions">
+        <div class="who" th:if="${me != null}">
+            <span class="avatar" aria-hidden="true" th:text="${me.initial}">C</span>
+            <span class="who__name" th:text="${me.displayName}">Cenius Demo</span>
+        </div>
+        <a class="btn btn--ghost btn--sm" th:if="${me == null}" th:href="@{/login}">Sign in</a>
+        <a class="btn btn--primary btn--sm" th:if="${me == null}" th:href="@{/register}">Join the bee</a>
+        <form th:if="${me != null}" th:action="@{/logout}" method="post">
+            <button class="btn btn--ghost btn--sm" type="submit">Sign out</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>

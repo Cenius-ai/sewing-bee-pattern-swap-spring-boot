@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title>Requests · Sewing Bee Pattern Swap</title>
+</head>
+<body>
+<main id="main" class="page">
+    <div class="page-head">
+        <h1 class="page-head__title">Swap requests</h1>
+        <p class="page-head__lede">Requests on your listings need an answer; requests you sent can be withdrawn while
+            they are still pending. Accepting one declines the others on that listing automatically.</p>
+        <div class="page-head__actions">
+            <a class="btn btn--ghost btn--sm" th:href="@{/patterns}">Browse patterns</a>
+            <a class="btn btn--ghost btn--sm" th:href="@{/fabric}">Browse fabric</a>
+        </div>
+    </div>
+
+    <section class="panel" aria-labelledby="incoming-title">
+        <div class="panel__head">
+            <h2 class="panel__title" id="incoming-title">Requests on your listings</h2>
+            <span class="panel__count" th:text="${pendingIncoming} + ' waiting for an answer'">0 waiting</span>
+        </div>
+        <div class="panel__body" th:if="${!#lists.isEmpty(incoming)}">
+            <ul class="rows">
+                <li class="row" th:each="row : ${incoming}">
+                    <div class="row__main">
+                        <a class="row__title" th:href="@{${row.listingHref}}" th:text="${row.listingTitle}">Grainline Archer shirt</a>
+                        <div class="row__meta">
+                            <span th:text="${row.listingType.label}">Pattern</span>
+                            <span aria-hidden="true">◆</span>
+                            <span th:text="${row.otherName}">Rosie Hallett</span>
+                            <span th:if="${row.otherCity != null}" th:text="'· ' + ${row.otherCity}">· Leeds</span>
+                            <span aria-hidden="true">◆</span>
+                            <span th:text="'asked ' + ${row.createdLabel}">asked 2 days ago</span>
+                        </div>
+                        <p class="row__note" th:if="${row.note != null}" th:text="${row.note}">The note</p>
+                        <p class="row__meta" th:if="${row.respondedAt != null}">
+                            <span th:text="'answered ' + ${row.respondedLabel}">answered yesterday</span>
+                        </p>
+                    </div>
+                    <div class="row__side">
+                        <span th:replace="~{fragments/badge :: badge(${row.status.tone}, ${row.status.label})}">Pending</span>
+                        <form th:if="${row.pending}" th:action="@{'/requests/' + ${row.id} + '/accept'}"
+                              method="post" data-guard="true">
+                            <button class="btn btn--primary btn--sm" type="submit">Accept</button>
+                        </form>
+                        <form th:if="${row.pending}" th:action="@{'/requests/' + ${row.id} + '/decline'}"
+                              method="post" data-guard="true">
+                            <button class="btn btn--ghost btn--sm" type="submit">Decline</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="panel__body" th:if="${#lists.isEmpty(incoming)}">
+            <div th:replace="~{fragments/badge :: empty('Nothing waiting on you', 'No one has asked for one of your listings yet. A listing with a clear size range gets found faster.', '/dashboard', 'Go to your listings')}"></div>
+        </div>
+    </section>
+
+    <section class="panel u-mt-6" aria-labelledby="outgoing-title">
+        <div class="panel__head">
+            <h2 class="panel__title" id="outgoing-title">Requests you sent</h2>
+            <span class="panel__count" th:text="${#lists.size(outgoing)} + ' in total'">0</span>
+        </div>
+        <div class="panel__body" th:if="${!#lists.isEmpty(outgoing)}">
+            <ul class="rows">
+                <li class="row" th:each="row : ${outgoing}">
+                    <div class="row__main">
+                        <a class="row__title" th:href="@{${row.listingHref}}" th:text="${row.listingTitle}">Style Arc Teddy top</a>
+                        <div class="row__meta">
+                            <span th:text="${row.listingType.label}">Pattern</span>
+                            <span aria-hidden="true">◆</span>
+                            <span th:text="'owner ' + ${row.otherName}">owner Nadia</span>
+                            <span aria-hidden="true">◆</span>
+                            <span th:text="'asked ' + ${row.createdLabel}">asked 3 days ago</span>
+                        </div>
+                        <p class="row__note" th:if="${row.note != null}" th:text="${row.note}">Your note</p>
+                    </div>
+                    <div class="row__side">
+                        <span th:replace="~{fragments/badge :: badge(${row.status.tone}, ${row.status.label})}">Pending</span>
+                        <form th:if="${row.pending}" th:action="@{'/requests/' + ${row.id} + '/withdraw'}"
+                              method="post" data-guard="true">
+                            <button class="btn btn--ghost btn--sm" type="submit">Withdraw</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="panel__body" th:if="${#lists.isEmpty(outgoing)}">
+            <div th:replace="~{fragments/badge :: empty('You have not asked for anything yet', 'Find a pattern in your size and send the owner a short note — the answer lands here.', '/patterns', 'Browse patterns')}"></div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

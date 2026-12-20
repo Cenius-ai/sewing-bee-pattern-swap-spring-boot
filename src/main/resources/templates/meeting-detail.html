@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${meeting.title} + ' · Sewing Bee Pattern Swap'">Bee meeting · Sewing Bee</title>
+</head>
+<body>
+<main id="main" class="page">
+    <p class="mono"><a th:href="@{/meetings}">← All meetings</a></p>
+
+    <article class="panel panel--raised">
+        <div class="panel__body">
+            <p class="hero__eyebrow" th:text="${meeting.monthLabel} + ' · ' + ${meeting.dateLabel}">November 2026 · 12 Nov 2026</p>
+            <h1 class="detail__title" th:text="${meeting.title}">Bee meeting — French seams and rolled hems</h1>
+            <p class="muted" th:text="${meeting.theme}">Finishing: French seams, rolled hems and bias binding</p>
+
+            <div class="factgrid">
+                <div class="fact">
+                    <span class="fact__label">Host</span>
+                    <span class="fact__value" th:text="${meeting.hostName}">Nadia Okonjo</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Where</span>
+                    <span class="fact__value" th:text="${meeting.location}">Manchester Sewing Room</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Projects posted</span>
+                    <span class="fact__value num" th:text="${projectCount}">4</span>
+                </div>
+                <div class="fact">
+                    <span class="fact__label">Your projects</span>
+                    <span class="fact__value num" th:text="${myProjectCount}">2</span>
+                </div>
+            </div>
+
+            <p th:if="${meeting.description != null}" th:text="${meeting.description}">Description of the meeting.</p>
+        </div>
+    </article>
+
+    <div class="detail u-mt-6">
+        <section class="panel" aria-labelledby="projects-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="projects-title">What members are making</h2>
+                <span class="panel__count" th:text="${#lists.size(projects)} + ' posted'">0</span>
+            </div>
+            <div class="panel__body" th:if="${!#lists.isEmpty(projects)}">
+                <ul class="rows">
+                    <li class="row" th:each="project : ${projects}">
+                        <div class="row__main">
+                            <span class="row__title" th:text="${project.title}">Liberty lawn camisole</span>
+                            <div class="row__meta">
+                                <span th:text="${project.member.displayName}">Cenius Demo</span>
+                                <span aria-hidden="true">◆</span>
+                                <span th:if="${project.patternUsed != null}" th:text="${project.patternUsed}">Tilly and the Buttons Fifi</span>
+                                <span th:if="${project.patternUsed == null}">no pattern named</span>
+                                <span aria-hidden="true">◆</span>
+                                <span th:text="'posted ' + ${project.postedLabel}">posted 3 days ago</span>
+                            </div>
+                            <p class="row__note" th:if="${project.notes != null}" th:text="${project.notes}">Notes</p>
+                        </div>
+                        <div class="row__side">
+                            <span th:replace="~{fragments/badge :: badge(${project.status.tone}, ${project.status.label})}">In progress</span>
+                            <a class="btn btn--ghost btn--sm" th:if="${mine != null and mine == project.member.id}"
+                               th:href="@{'/projects/' + ${project.id} + '/edit'}">Edit</a>
+                            <form th:if="${mine != null and mine == project.member.id}"
+                                  th:action="@{'/projects/' + ${project.id} + '/delete'}" method="post"
+                                  data-confirm="Remove this project from the meeting?" data-guard="true">
+                                <button class="btn btn--danger btn--sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel__body" th:if="${#lists.isEmpty(projects)}">
+                <div th:replace="~{fragments/badge :: empty('No projects posted for this meeting yet', 'Be the first: say what you are making and how far along you are.', '#project-form', 'Add your project')}"></div>
+            </div>
+        </section>
+
+        <aside class="panel" id="project-form" aria-labelledby="add-project-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="add-project-title">Post your project</h2>
+            </div>
+            <div class="panel__body">
+                <div th:if="${me == null}">
+                    <p class="muted">Sign in to post what you are making for this meeting.</p>
+                    <a class="btn btn--primary btn--sm" th:href="@{/login}">Sign in</a>
+                </div>
+
+                <form class="form" th:if="${me != null}" th:action="@{'/meetings/' + ${meeting.id} + '/projects'}"
+                      th:object="${form}" method="post" data-guard="true">
+                    <div class="error-summary" th:if="${#fields.hasAnyErrors()}" role="alert">
+                        <strong>This project was not posted yet</strong>
+                        <ul>
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Check the highlighted field</li>
+                        </ul>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="projectTitle">Project title</label>
+                        <input class="input" id="projectTitle" type="text" th:field="*{title}" maxlength="140" required
+                               placeholder="Liberty lawn camisole"
+                               th:attr="aria-invalid=${#fields.hasErrors('title')} ? 'true' : 'false'">
+                        <p class="field__error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="patternUsed">Pattern used <span class="muted">(optional)</span></label>
+                        <input class="input" id="patternUsed" type="text" th:field="*{patternUsed}" maxlength="140"
+                               placeholder="Tilly and the Buttons Fifi">
+                        <p class="field__error" th:if="${#fields.hasErrors('patternUsed')}" th:errors="*{patternUsed}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="projectStatus">Status</label>
+                        <select class="select" id="projectStatus" th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">Planning</option>
+                        </select>
+                        <p class="field__error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Error</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="projectNotes">Notes <span class="muted">(optional)</span></label>
+                        <textarea class="textarea" id="projectNotes" th:field="*{notes}" maxlength="600"
+                                  placeholder="Practising a rolled hem on the bias facing."></textarea>
+                        <p class="field__error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Error</p>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" data-busy-label="Posting…">Add my project</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>
