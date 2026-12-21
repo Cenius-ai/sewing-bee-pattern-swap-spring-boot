@@ -25,7 +25,7 @@ _Local clone? See [Quick start](#quick-start) below. cenius.ai is the zero-setup
 
 ## Architecture
 
-The repository contains 111 files of Spring Boot source, organised under `data/`, `src/`. `install.sh` wires up dependencies and loads seed records; after it runs the app has real data to show. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
+The repository contains 98 files of Spring Boot source, organised under `data/`, `src/`. `install.sh` wires up dependencies and loads seed records; after it runs the app has real data to show. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
 
 ## Features
 
